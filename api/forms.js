@@ -27,7 +27,7 @@ export default async function handler(req, res) {
         }
         
         const forms = await sql`
-          SELECT id, title, description, fields, is_active, created_at 
+          SELECT id, handle, title, description, fields, is_active, created_at
           FROM forms 
           ORDER BY created_at DESC
         `;
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
         // Public view: Only active forms (title/desc/id only?)
         // Actually public usually fetches specific form by ID, but maybe a list of active ones?
         const forms = await sql`
-          SELECT id, title, description 
+          SELECT id, handle, title, description
           FROM forms 
           WHERE is_active = true 
           ORDER BY created_at DESC
@@ -52,16 +52,20 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: 'Unauthorized' });
       }
 
-      const { title, description, fields } = req.body;
+      const { title, handle, description, fields } = req.body;
 
-      if (!title || !fields) {
-        return res.status(400).json({ error: 'Title and fields are required' });
+      if (!title || !handle || !fields) {
+        return res.status(400).json({ error: 'Title, handle, and fields are required' });
+      }
+
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle) || handle.length > 60) {
+        return res.status(400).json({ error: 'Handle must be at most 60 characters and use lowercase letters, numbers, and single hyphens only' });
       }
 
       const result = await sql`
-        INSERT INTO forms (title, description, fields)
-        VALUES (${title}, ${description}, ${JSON.stringify(fields)})
-        RETURNING id, title, created_at
+        INSERT INTO forms (title, handle, description, fields)
+        VALUES (${title}, ${handle}, ${description}, ${JSON.stringify(fields)})
+        RETURNING id, handle, title, created_at
       `;
 
       return res.status(201).json({ data: result[0] });
@@ -71,6 +75,9 @@ export default async function handler(req, res) {
 
   } catch (error) {
     console.error('Forms API error:', error);
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'That form handle is already in use. Choose another one.' });
+    }
     return res.status(500).json({ error: 'Internal server error', details: error.message });
   }
 }

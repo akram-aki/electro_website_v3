@@ -2,11 +2,13 @@ import { useState } from "react";
 
 const FormBuilder = () => {
   const [title, setTitle] = useState("");
+  const [handle, setHandle] = useState("");
   const [description, setDescription] = useState("");
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [createdForm, setCreatedForm] = useState(null);
 
   const addField = (type) => {
     setFields([
@@ -33,10 +35,17 @@ const FormBuilder = () => {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setCreatedForm(null);
     setLoading(true);
 
     if (!title.trim()) {
       setError("Form title is required");
+      setLoading(false);
+      return;
+    }
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle) || handle.length > 60) {
+      setError("Handle must be at most 60 characters and use lowercase letters, numbers, and single hyphens only");
       setLoading(false);
       return;
     }
@@ -76,6 +85,7 @@ const FormBuilder = () => {
         },
         body: JSON.stringify({
           title,
+          handle,
           description,
           fields: processedFields,
         }),
@@ -88,7 +98,9 @@ const FormBuilder = () => {
       }
 
       setSuccess("Form created successfully!");
+      setCreatedForm(data.data);
       setTitle("");
+      setHandle("");
       setDescription("");
       setFields([]);
     } catch (err) {
@@ -113,6 +125,11 @@ const FormBuilder = () => {
       {success && (
         <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4">
           {success}
+          {createdForm?.handle && (
+            <div className="mt-2">
+              Public link: <a className="underline font-semibold" href={`/forms/${createdForm.handle}`} target="_blank" rel="noreferrer">{window.location.origin}/forms/{createdForm.handle}</a>
+            </div>
+          )}
         </div>
       )}
 
@@ -128,6 +145,27 @@ const FormBuilder = () => {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Hackathon Registration"
           />
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-gray-700 font-bold mb-2" htmlFor="form-handle">
+            Form Handle
+          </label>
+          <div className="flex items-center border border-gray-300 rounded overflow-hidden">
+            <span className="bg-gray-100 text-gray-500 px-3 py-2">/forms/</span>
+            <input
+              id="form-handle"
+              type="text"
+              className="flex-1 p-2 outline-none"
+              value={handle}
+              onChange={(e) => setHandle(e.target.value.toLowerCase().replace(/\s+/g, "-"))}
+              placeholder="robotics-workshop-2026"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              maxLength={60}
+              required
+            />
+          </div>
+          <p className="text-gray-500 text-sm mt-1">Use lowercase letters, numbers, and hyphens. This becomes the public form URL.</p>
         </div>
 
         <div className="mb-6">

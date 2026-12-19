@@ -18,9 +18,9 @@ export default async function handler(req, res) {
     // GET: Public can fetch form details (title, fields, etc.) to fill it out
     if (req.method === 'GET') {
       const result = await sql`
-        SELECT id, title, description, fields, is_active 
+        SELECT id, handle, title, description, fields, is_active
         FROM forms 
-        WHERE id = ${id}
+        WHERE handle = ${id} OR id::text = ${id}
       `;
 
       if (result.length === 0) {

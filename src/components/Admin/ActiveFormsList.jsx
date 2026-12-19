@@ -101,8 +101,8 @@ const ActiveFormsList = ({ onViewSubmissions }) => {
     }
   };
 
-  const copyLink = (id) => {
-    const url = `${window.location.origin}/forms/${id}`;
+  const copyLink = (form) => {
+    const url = `${window.location.origin}/forms/${form.handle || form.id}`;
     navigator.clipboard.writeText(url);
     alert("Link copied to clipboard!");
   };
@@ -151,11 +151,14 @@ const ActiveFormsList = ({ onViewSubmissions }) => {
                 <p className="text-xs text-gray-400 mt-1">
                   Created: {new Date(form.created_at).toLocaleDateString()}
                 </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Handle: <span className="font-mono">{form.handle || form.id}</span>
+                </p>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 <button
-                  onClick={() => copyLink(form.id)}
+                  onClick={() => copyLink(form)}
                   className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1 rounded text-sm font-medium"
                 >
                   Copy Link
@@ -183,7 +186,7 @@ const ActiveFormsList = ({ onViewSubmissions }) => {
                   Delete
                 </button>
                 <Link
-                  to={`/forms/${form.id}`}
+                  to={`/forms/${form.handle || form.id}`}
                   target="_blank"
                   className="bg-gray-100 text-gray-700 hover:bg-gray-200 px-3 py-1 rounded text-sm font-medium"
                 >
