@@ -15,6 +15,7 @@ import Rumble2025 from "./pages/Rumble2025";
 import JoinClub from "./pages/JoinClub";
 import ClubRegistrationsAdmin from "./pages/ClubRegistrationsAdmin";
 import AdminPage from "./pages/AdminPage";
+import PublicFormView from "./pages/PublicFormView";
 // import AddProjectsAdmin from "./pages/AddProjectsAdmin";
 // import AddEventsAdmin from "./pages/AddEventsAdmin";
 import ScrollingBanner from "./components/ScrollingBanner";
@@ -73,6 +74,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/rumble2026" element={<Rumble2025 stage="Elimination Bracket" type="double" />} />
         <Route path="/join" element={<JoinClub />} />
+        <Route path="/forms/:formId" element={<PublicFormView />} />
         <Route path="/admin" element={<AdminPage />} />
         {/* <Route path="/add-projects" element={<AddProjectsAdmin />} /> */}
         {/* <Route path="/add-events" element={<AddEventsAdmin />} /> */}
